@@ -283,7 +283,7 @@ export const translations: Record<Language, TranslationSchema> = {
     roi: {
       title: "Commissioni Riservate a Voi",
       subtitle:
-        "La concorrenza chiede in media il 17-18%. Noi chiediamo il 10% e voi scegliete la fee finale per i vostri utenti.",
+        "La nostra commissione e del 10% sul prezzo di vendita di ogni carta, con tetto massimo di 100 EUR per carta. Voi scegliete liberamente la fee finale verso i vostri utenti e trattenete la differenza come margine netto.",
       volume: "Volume Mensile Carte",
       benchmark: "Benchmark mercato: concorrenti tra 17% e 18% su questo servizio.",
       resaleFee: "Fee finale verso i vostri utenti (%)",

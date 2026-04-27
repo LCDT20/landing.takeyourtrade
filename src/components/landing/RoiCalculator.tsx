@@ -17,29 +17,29 @@ export function RoiCalculator() {
   const copy = {
     de: {
       projection:
-        "Beispiel: Wenn ihr 16% verlangt, bleibt euch eine Netto-Kommission von 6% (16% - 10%).",
+        "Beispiel: Bei 16% Endkunden-Fee und unserer 10%-Provision (gedeckelt bei 100 EUR pro Karte) bleibt euch eine Netto-Kommission von 6%.",
       breakdown:
-        "Monatlicher Nettoertrag auf Basis des gewählten Endkunden-Tarifs und API-synchronisiertem Fulfillment-Volumen.",
+        "Monatlicher Nettoertrag auf Basis eurer Endkunden-Fee, abzüglich unserer 10%-Provision mit Cap von 100 EUR je Karte.",
       competitorFee: "Wettbewerbs-Fee",
-      wholesaleFee: "Unsere Wholesale-Fee",
+      wholesaleFee: "Unsere Provision (mit 100 EUR Cap)",
       selectedFee: "Eure gewählte Fee",
     },
     en: {
       projection:
-        "Example: if you set 16%, your net commission becomes 6% (16% - 10%).",
+        "Example: if you set a 16% end-customer fee, your net commission is 6% after our 10% commission (capped at EUR 100 per card).",
       breakdown:
-        "Monthly net earnings based on your selected end-customer fee and API-synced fulfillment volume.",
+        "Monthly net earnings based on your end-customer fee, minus our 10% commission with a EUR 100 cap per card.",
       competitorFee: "Competitor fee",
-      wholesaleFee: "Our wholesale fee",
+      wholesaleFee: "Our commission (EUR 100 cap)",
       selectedFee: "Your selected fee",
     },
     it: {
       projection:
-        "Esempio: se impostate il 16%, la vostra commissione netta diventa il 6% (16% - 10%).",
+        "Esempio: se impostate una fee finale al 16%, la vostra commissione netta diventa il 6% dopo la nostra commissione del 10% (con cap massimo di 100 EUR per carta).",
       breakdown:
-        "Guadagno netto mensile in base alla fee finale selezionata e al volume operativo sincronizzato via API.",
+        "Guadagno netto mensile calcolato sulla vostra fee finale, al netto della nostra commissione del 10% con tetto massimo di 100 EUR per carta.",
       competitorFee: "Fee concorrenza",
-      wholesaleFee: "Nostra fee wholesale",
+      wholesaleFee: "Nostra commissione (cap 100 EUR)",
       selectedFee: "Fee selezionata da voi",
     },
   } as const;

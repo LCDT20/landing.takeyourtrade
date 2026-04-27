@@ -652,7 +652,7 @@ const readyOneDayCopy: Record<
     ],
     pricingTitle: "Exklusives Angebotsmodell",
     pricingBody:
-      "Wir arbeiten mit einer exklusiven 10%-Service-Fee. Ihr steuert den finalen Endkundenpreis frei und behaltet den kompletten zusätzlichen Margenhebel.",
+      "Unsere Provision beträgt 10% auf den Verkaufspreis jeder Karte, mit einem maximalen Deckel von 100 EUR pro Karte. Ihr steuert den finalen Endkundenpreis frei und behaltet den kompletten zusätzlichen Margenhebel.",
     flowLabel: "Flow",
     flowNodes: ["Vendors", "Grading", "Hub Pool", "Dispatch"],
     chartATitle: "Dispatch-Speed (vor/nach Hub-Routing)",
@@ -701,7 +701,7 @@ const readyOneDayCopy: Record<
     ],
     pricingTitle: "Exclusive Commercial Model",
     pricingBody:
-      "We operate with an exclusive 10% service fee. You keep full control of resale pricing and capture the entire additional margin upside.",
+      "Our commission is 10% of each card's sale price, capped at a maximum of EUR 100 per card. You keep full control of resale pricing and capture the entire additional margin upside.",
     flowLabel: "Flow",
     flowNodes: ["Vendors", "Grading", "Hub Pool", "Dispatch"],
     chartATitle: "Dispatch Speed (before/after hub routing)",
@@ -750,7 +750,7 @@ const readyOneDayCopy: Record<
     ],
     pricingTitle: "Modello commerciale esclusivo",
     pricingBody:
-      "Operiamo con una fee servizio esclusiva del 10%. Voi mantenete pieno controllo sul prezzo di rivendita e trattenete tutto l'upside di margine aggiuntivo.",
+      "La nostra commissione e del 10% sul prezzo di vendita di ogni carta, con un tetto massimo di 100 EUR per carta. Voi mantenete pieno controllo sul prezzo di rivendita e trattenete tutto l'upside di margine aggiuntivo.",
     flowLabel: "Flusso",
     flowNodes: ["Venditori", "Grading", "Hub Pool", "Spedizione"],
     chartATitle: "Velocità dispatch (prima/dopo hub routing)",
@@ -2881,6 +2881,7 @@ function DesktopWindow() {
                   loop
                   muted
                   playsInline
+                  preload="metadata"
                   className="h-20 w-full bg-zinc-900 object-cover"
                   src={playerWebcamVideo}
                 />
@@ -3008,6 +3009,7 @@ function DesktopWindow() {
                     loop
                     muted
                     playsInline
+                    preload="metadata"
                     className="h-22 w-full bg-zinc-900 object-cover"
                     src={judgeCameraVideo}
                   />
@@ -3103,6 +3105,7 @@ function DesktopWindow() {
               loop
               muted
               playsInline
+              preload="metadata"
               className="h-full w-full object-cover"
               src={playerWebcamVideo}
             />
@@ -3185,6 +3188,7 @@ function DesktopWindow() {
                         loop
                         muted
                         playsInline
+                        preload="metadata"
                         className="h-20 w-full bg-zinc-900 object-cover"
                         src={playerWebcamVideo}
                       />
@@ -3231,46 +3235,248 @@ function MobileAppShowcase() {
   );
   const [activeScreen, setActiveScreen] = useState<(typeof screens)[number]["id"]>("home");
   const [matchStatus, setMatchStatus] = useState<"open" | "pairing" | "judge">("open");
+  const [mobileMicOn, setMobileMicOn] = useState(false);
+  const [mobileCamOn, setMobileCamOn] = useState(true);
+  const [mobileTables] = useState([
+    { id: "t1", table: "T1", players: "You vs Alex_M", score: "1-1", status: "live" },
+    { id: "t2", table: "T2", players: "Luna_T vs Nix_A", score: "2-0", status: "finished" },
+    { id: "t7", table: "T7", players: "Kai_M vs Rey_S", score: "0-1", status: "review" },
+  ]);
+  const [selectedMobileTableId, setSelectedMobileTableId] = useState("t1");
+  const [judgeCallTableIds, setJudgeCallTableIds] = useState<string[]>([]);
   const [deckNameInput, setDeckNameInput] = useState("");
   const [deckFormatInput, setDeckFormatInput] = useState("Standard");
+  const [deckCardInput, setDeckCardInput] = useState("");
   const [mobileDecks, setMobileDecks] = useState([
-    { id: "m-deck-1", name: "Mono Green Midrange", format: "Pioneer" },
-    { id: "m-deck-2", name: "UR Phoenix", format: "Modern" },
+    {
+      id: "m-deck-1",
+      name: "Mono Green Midrange",
+      format: "Pioneer",
+      main: 60,
+      side: 15,
+      cards: ["Llanowar Elves", "Old-Growth Troll", "The Great Henge", "Tyvar's Stand"],
+      status: "ready",
+    },
+    {
+      id: "m-deck-2",
+      name: "UR Phoenix",
+      format: "Modern",
+      main: 57,
+      side: 12,
+      cards: ["Arclight Phoenix", "Consider", "Lightning Axe", "Ledger Shredder"],
+      status: "draft",
+    },
   ]);
+  const [selectedMobileDeckId, setSelectedMobileDeckId] = useState("m-deck-1");
   const [quickTournamentName, setQuickTournamentName] = useState("Vault Weekly Mobile");
   const [quickTournamentSlots, setQuickTournamentSlots] = useState("64");
+  const [quickTournamentFormat, setQuickTournamentFormat] = useState("Standard");
+  const [quickTournamentStart, setQuickTournamentStart] = useState("Thu 21:00 CET");
+  const [quickTournamentEntry, setQuickTournamentEntry] = useState("EUR 9.90");
+  const [quickTournamentJudge, setQuickTournamentJudge] = useState(true);
+  const [quickTournamentDecklock, setQuickTournamentDecklock] = useState(true);
+  const [quickTournamentWebcam, setQuickTournamentWebcam] = useState(true);
   const [quickTournamentStatus, setQuickTournamentStatus] = useState<"idle" | "published">("idle");
   const [liveEvents, setLiveEvents] = useState([
-    { id: "ev-1", name: "Round 4 Open Qualifier", joined: false, viewers: "2.340" },
-    { id: "ev-2", name: "Sunday Championship", joined: false, viewers: "1.120" },
+    {
+      id: "ev-1",
+      name: "Round 4 Open Qualifier",
+      joined: false,
+      viewers: "2.340",
+      status: "live",
+      format: "Standard",
+      slots: "96/128",
+      startsIn: "Live now",
+    },
+    {
+      id: "ev-2",
+      name: "Sunday Championship",
+      joined: false,
+      viewers: "1.120",
+      status: "upcoming",
+      format: "Modern",
+      slots: "54/128",
+      startsIn: "Starts in 25m",
+    },
+    {
+      id: "ev-3",
+      name: "Vault Weekly Rush",
+      joined: true,
+      viewers: "890",
+      status: "live",
+      format: "Pioneer",
+      slots: "64/64",
+      startsIn: "Round 2",
+    },
   ]);
+  const [liveEventFilter, setLiveEventFilter] = useState<"all" | "live" | "joined">("all");
+  const [watchingLiveEventId, setWatchingLiveEventId] = useState<string | null>("ev-1");
   const [marketItems] = useState([
-    { id: "mk-1", name: "PSA 10 Charizard", price: 690 },
-    { id: "mk-2", name: "Umbreon VMAX", price: 220 },
-    { id: "mk-3", name: "Blue-Eyes 1st", price: 175 },
+    {
+      id: "mk-1",
+      name: "PSA 10 Charizard",
+      grade: "PSA 10",
+      category: "Pokemon",
+      trend: "+8%",
+      image: "/magic-the-gathering-arena-v1-570303.jpg",
+      offers: [
+        { hub: "Milan", price: 690, eta: "24h", qty: 2 },
+        { hub: "Berlin", price: 705, eta: "24-48h", qty: 1 },
+        { hub: "Paris", price: 715, eta: "48h", qty: 3 },
+      ],
+    },
+    {
+      id: "mk-2",
+      name: "Umbreon VMAX Alt Art",
+      grade: "Raw NM",
+      category: "Pokemon",
+      trend: "+4%",
+      image: "/table-player.png",
+      offers: [
+        { hub: "Milan", price: 220, eta: "24h", qty: 4 },
+        { hub: "Berlin", price: 228, eta: "24-48h", qty: 2 },
+        { hub: "Paris", price: 235, eta: "48h", qty: 1 },
+      ],
+    },
+    {
+      id: "mk-3",
+      name: "Blue-Eyes 1st Edition",
+      grade: "PSA 9",
+      category: "Yu-Gi-Oh!",
+      trend: "+11%",
+      image: "/main-table.png",
+      offers: [
+        { hub: "Milan", price: 175, eta: "24h", qty: 5 },
+        { hub: "Berlin", price: 182, eta: "24-48h", qty: 2 },
+        { hub: "Paris", price: 189, eta: "48h", qty: 2 },
+      ],
+    },
+    {
+      id: "mk-4",
+      name: "Sheoldred, the Apocalypse",
+      grade: "Near Mint",
+      category: "MTG",
+      trend: "+2%",
+      image: "/magic-the-gathering-arena-v1-570303.jpg",
+      offers: [
+        { hub: "Milan", price: 62, eta: "24h", qty: 12 },
+        { hub: "Berlin", price: 64, eta: "24-48h", qty: 7 },
+        { hub: "Paris", price: 66, eta: "48h", qty: 5 },
+      ],
+    },
   ]);
+  const [marketSearch, setMarketSearch] = useState("");
+  const [marketViewMode, setMarketViewMode] = useState<"cards" | "list">("cards");
+  const [selectedMobileMarketId, setSelectedMobileMarketId] = useState("mk-1");
+  const [mobileMarketPage, setMobileMarketPage] = useState<"catalog" | "detail">("catalog");
+  const [cartIconBounceTick, setCartIconBounceTick] = useState(0);
   const [cart, setCart] = useState<{ id: string; name: string; price: number }[]>([]);
   const [selectedHub, setSelectedHub] = useState<"Milan" | "Berlin" | "Paris">("Milan");
+  const [phoneInteractionActive, setPhoneInteractionActive] = useState(false);
 
-  const activeScreenData = screens.find((item) => item.id === activeScreen);
-  const ActiveIcon = activeScreenData?.icon ?? Layers;
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const joinedEvents = liveEvents.filter((event) => event.joined).length;
+  const visibleLiveEvents = liveEvents.filter((event) => {
+    if (liveEventFilter === "live") return event.status === "live";
+    if (liveEventFilter === "joined") return event.joined;
+    return true;
+  });
+  const watchingLiveEvent =
+    liveEvents.find((event) => event.id === watchingLiveEventId) ?? visibleLiveEvents[0] ?? liveEvents[0];
+  const filteredMarketItems = marketItems.filter((item) => {
+    const query = marketSearch.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      item.name.toLowerCase().includes(query) ||
+      item.category.toLowerCase().includes(query) ||
+      item.grade.toLowerCase().includes(query)
+    );
+  });
+  const featuredMarketItems = filteredMarketItems.slice(0, 3);
+  const selectedMobileMarketCard =
+    marketItems.find((item) => item.id === selectedMobileMarketId) ?? filteredMarketItems[0] ?? marketItems[0];
+  const selectedMobileTable =
+    mobileTables.find((table) => table.id === selectedMobileTableId) ?? mobileTables[0];
+  const selectedMobileDeck =
+    mobileDecks.find((deck) => deck.id === selectedMobileDeckId) ?? mobileDecks[0];
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    if (window.innerWidth >= 768) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+
+    if (phoneInteractionActive) {
+      document.body.style.overflow = "hidden";
+      document.body.style.overscrollBehavior = "none";
+    } else {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+    };
+  }, [phoneInteractionActive]);
 
   const addDeck = () => {
     if (!deckNameInput.trim()) return;
+    const nextDeckId = `m-deck-${Date.now()}`;
     setMobileDecks((prev) => [
       {
-        id: `m-deck-${Date.now()}`,
+        id: nextDeckId,
         name: deckNameInput.trim(),
         format: deckFormatInput,
+        main: 0,
+        side: 0,
+        cards: [],
+        status: "draft",
       },
       ...prev,
     ]);
+    setSelectedMobileDeckId(nextDeckId);
     setDeckNameInput("");
   };
 
+  const addCardToMobileDeck = () => {
+    if (!deckCardInput.trim()) return;
+    setMobileDecks((prev) =>
+      prev.map((deck) => {
+        if (deck.id !== selectedMobileDeckId) return deck;
+        const nextCards = [...deck.cards, deckCardInput.trim()];
+        const nextMain = Math.min(60, deck.main + 1);
+        const nextStatus = nextMain >= 60 && deck.side >= 15 ? "ready" : "draft";
+        return {
+          ...deck,
+          cards: nextCards.slice(-12),
+          main: nextMain,
+          status: nextStatus,
+        };
+      }),
+    );
+    setDeckCardInput("");
+  };
+
+  const removeCardFromMobileDeck = (index: number) => {
+    setMobileDecks((prev) =>
+      prev.map((deck) => {
+        if (deck.id !== selectedMobileDeckId) return deck;
+        const nextCards = deck.cards.filter((_, cardIdx) => cardIdx !== index);
+        const nextMain = Math.max(0, deck.main - 1);
+        return {
+          ...deck,
+          cards: nextCards,
+          main: nextMain,
+          status: "draft",
+        };
+      }),
+    );
+  };
+
   const publishTournament = () => {
-    if (!quickTournamentName.trim() || !quickTournamentSlots.trim()) return;
+    if (!quickTournamentName.trim() || !quickTournamentSlots.trim() || !quickTournamentStart.trim()) return;
     setQuickTournamentStatus("published");
   };
 
@@ -3278,9 +3484,20 @@ function MobileAppShowcase() {
     setLiveEvents((prev) => prev.map((event) => (event.id === id ? { ...event, joined: !event.joined } : event)));
   };
 
+  const watchLiveEvent = (id: string) => {
+    setWatchingLiveEventId(id);
+    setActiveScreen("match-center");
+  };
+
+  const openMobileMarketDetail = (id: string) => {
+    setSelectedMobileMarketId(id);
+    setMobileMarketPage("detail");
+  };
+
   const addToCart = (item: { id: string; name: string; price: number }) => {
     setCart((prev) => {
       if (prev.some((entry) => entry.id === item.id)) return prev;
+      setCartIconBounceTick((tick) => tick + 1);
       return [...prev, item];
     });
   };
@@ -3289,54 +3506,137 @@ function MobileAppShowcase() {
     setCart((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const toggleJudgeCall = (tableId: string) => {
+    setJudgeCallTableIds((prev) =>
+      prev.includes(tableId) ? prev.filter((id) => id !== tableId) : [...prev, tableId],
+    );
+    setMatchStatus("judge");
+  };
+
   return (
     <div className="md:hidden">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.55, ease: "easeOut" }}
-        className="mx-auto w-full max-w-[410px] rounded-[2.7rem] border border-zinc-200 bg-white p-3 shadow-[0_35px_85px_rgba(15,23,42,0.2)]"
+        className="relative mx-auto w-full max-w-[410px]"
       >
-        <div className="overflow-hidden rounded-[2.1rem] border border-zinc-200 bg-white">
-          <div className="relative border-b border-zinc-200 bg-white px-3 pt-2.5 pb-2">
-            <div className="mx-auto mb-2 h-1.5 w-24 rounded-full bg-zinc-300" />
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-zinc-800">I Sell For You App</span>
-              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600">
-                iOS preview
-              </span>
+        <span className="absolute top-28 -left-1 h-11 w-1 rounded-r-full bg-zinc-300/80 shadow-sm" />
+        <span className="absolute top-44 -left-1 h-18 w-1 rounded-r-full bg-zinc-300/80 shadow-sm" />
+        <span className="absolute top-36 -right-1 h-22 w-1 rounded-l-full bg-zinc-300/80 shadow-sm" />
+        <div
+          className="rounded-[2.9rem] border border-zinc-200/90 bg-gradient-to-b from-zinc-100 to-zinc-50 p-2.5 shadow-[0_35px_85px_rgba(15,23,42,0.2)]"
+          onTouchStart={() => setPhoneInteractionActive(true)}
+          onTouchEnd={() => setPhoneInteractionActive(false)}
+          onTouchCancel={() => setPhoneInteractionActive(false)}
+        >
+          <div className="overflow-hidden rounded-[2.35rem] border border-zinc-300/80 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
+            <div className="relative border-b border-zinc-200 bg-white px-3 pt-2.5 pb-2">
+              <div className="absolute top-1.5 left-1/2 h-7 w-30 -translate-x-1/2 rounded-full bg-zinc-950 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+                <motion.span
+                  animate={{ opacity: [0.45, 0.95, 0.45] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute top-1/2 right-3 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-emerald-400/90"
+                />
+              </div>
+              <div className="mb-1 flex items-center justify-between text-[10px] text-zinc-500">
+                <span className="font-medium text-zinc-700">9:41</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                  <span className="rounded border border-zinc-400 px-1 text-[9px] text-zinc-600">100%</span>
+                </div>
+              </div>
+              <div className="mt-5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-zinc-800">I Sell For You App</span>
+                <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600">
+                  iOS preview
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div className="h-[500px] bg-gradient-to-b from-white to-zinc-50 p-3">
+            <div className="h-[500px] overflow-y-auto bg-gradient-to-b from-white to-zinc-50 p-3 [overscroll-behavior:contain]">
               {activeScreen === "home" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-xs text-zinc-500">Homepage</p>
-                    <p className="mt-1 text-sm font-semibold text-zinc-900">Hub operativo mobile completo</p>
+                    <p className="mt-1 text-sm font-semibold text-zinc-900">Control Center mobile</p>
+                    <p className="mt-1 text-[11px] text-zinc-600">
+                      Gestisci deck, iscrizioni, stock marketplace e Ready One Day in un unico flusso operativo.
+                    </p>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-zinc-200 bg-white p-2">
-                      <p className="text-[11px] font-medium text-zinc-800">Match Center</p>
-                      <p className="mt-1 text-[10px] text-zinc-500">Apre tavoli live</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Deck</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{mobileDecks.length}</p>
                     </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-2">
-                      <p className="text-[11px] font-medium text-zinc-800">Decklist</p>
-                      <p className="mt-1 text-[10px] text-zinc-500">Liste e export</p>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Eventi</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{joinedEvents} joined</p>
                     </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-2">
-                      <p className="text-[11px] font-medium text-zinc-800">Marketplace</p>
-                      <p className="mt-1 text-[10px] text-zinc-500">Carte validate</p>
-                    </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-2">
-                      <p className="text-[11px] font-medium text-zinc-800">Ready One Day</p>
-                      <p className="mt-1 text-[10px] text-zinc-500">Dispatch rapido</p>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Carrello</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">EUR {cartTotal}</p>
                     </div>
                   </div>
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-zinc-200">
-                    <video autoPlay muted loop playsInline src={playerWebcamVideo} className="h-56 w-full object-cover" />
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-800">Attività rapide</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveScreen("decklist")}
+                        className="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-2 text-left"
+                      >
+                        <p className="text-[11px] font-medium text-zinc-800">Crea deck</p>
+                        <p className="mt-1 text-[10px] text-zinc-500">Setup lista torneo</p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveScreen("live-events")}
+                        className="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-2 text-left"
+                      >
+                        <p className="text-[11px] font-medium text-zinc-800">Partecipa live</p>
+                        <p className="mt-1 text-[10px] text-zinc-500">Join tornei attivi</p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveScreen("marketplace")}
+                        className="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-2 text-left"
+                      >
+                        <p className="text-[11px] font-medium text-zinc-800">Marketplace</p>
+                        <p className="mt-1 text-[10px] text-zinc-500">Compra carte validate</p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveScreen("ready-one-day")}
+                        className="rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-2 text-left"
+                      >
+                        <p className="text-[11px] font-medium text-zinc-800">Ready One Day</p>
+                        <p className="mt-1 text-[10px] text-zinc-500">Routing hub UE</p>
+                      </button>
+                    </div>
                   </div>
-                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-700">
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-800">Pipeline operativa</p>
+                    <div className="mt-2 space-y-1.5 text-[10px]">
+                      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5">
+                        <span className="text-zinc-600">Deck pronti per torneo</span>
+                        <span className="font-semibold text-zinc-800">{mobileDecks.length}</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5">
+                        <span className="text-zinc-600">Eventi a cui partecipi</span>
+                        <span className="font-semibold text-zinc-800">{joinedEvents}</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5">
+                        <span className="text-zinc-600">Carte in carrello</span>
+                        <span className="font-semibold text-zinc-800">{cart.length}</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5">
+                        <span className="text-zinc-600">Hub attivo Ready One Day</span>
+                        <span className="font-semibold text-zinc-800">{selectedHub}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-700">
                     App mobile interattiva: crea deck, entra nei tornei e gestisci ordini
                   </div>
                 </div>
@@ -3345,11 +3645,10 @@ function MobileAppShowcase() {
               {activeScreen === "match-center" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Match Center</p>
-                    <p className="mt-1 text-xs text-zinc-600">Gestione round, tavoli, giudici e stato live.</p>
-                  </div>
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-zinc-200">
-                    <video autoPlay muted loop playsInline src={playerWebcamVideo} className="h-66 w-full object-cover" />
+                    <p className="text-sm font-semibold text-zinc-900">Operativita live</p>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Gestione round, tavoli live, judge feed e controlli webcam come da desktop.
+                    </p>
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
                     {[
@@ -3374,8 +3673,122 @@ function MobileAppShowcase() {
                       );
                     })}
                   </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Round</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">R4</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Live tables</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">
+                        {mobileTables.filter((item) => item.status === "live").length}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Judge calls</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{judgeCallTableIds.length}</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setMobileMicOn((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 ${
+                        mobileMicOn ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-zinc-200 text-zinc-600"
+                      }`}
+                    >
+                      {mobileMicOn ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
+                      Mic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileCamOn((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 ${
+                        mobileCamOn ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-zinc-200 text-zinc-600"
+                      }`}
+                    >
+                      {mobileCamOn ? <Video className="h-3 w-3" /> : <VideoOff className="h-3 w-3" />}
+                      Cam
+                    </button>
+                    <span className="ml-auto rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-zinc-600">
+                      {selectedMobileTable.table} • {selectedMobileTable.score}
+                    </span>
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Live tables</p>
+                    <div className="mt-1.5 space-y-1.5">
+                      {mobileTables.map((item) => {
+                        const selected = selectedMobileTableId === item.id;
+                        const judgeActive = judgeCallTableIds.includes(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={`rounded-lg border px-2 py-2 ${
+                              selected ? "border-blue-300 bg-blue-50/60" : "border-zinc-200 bg-zinc-50"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedMobileTableId(item.id)}
+                                className="text-left"
+                              >
+                                <p className="text-[10px] font-semibold text-zinc-800">
+                                  {item.table} • {item.players}
+                                </p>
+                                <p className="text-[10px] text-zinc-500">
+                                  Score {item.score} • {item.status}
+                                </p>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleJudgeCall(item.id)}
+                                className={`rounded-md px-2 py-1 text-[10px] font-medium ${
+                                  judgeActive ? "bg-zinc-900 text-white" : "bg-amber-100 text-amber-700"
+                                }`}
+                              >
+                                {judgeActive ? "Judge chiamato" : "Chiama judge"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="mt-2 overflow-hidden rounded-2xl border border-zinc-200">
+                    <video
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      src={playerWebcamVideo}
+                      className="h-42 w-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-medium text-zinc-700">Judge Feed</p>
+                      <Shield className="h-3.5 w-3.5 text-blue-500" />
+                    </div>
+                    <div className="mt-1.5 overflow-hidden rounded-lg border border-zinc-200">
+                      <video
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        src={judgeCameraVideo}
+                        className="h-24 w-full object-cover"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[10px] leading-4 text-zinc-600">
+                      Judge_Miler online: integrità match verificata su {selectedMobileTable.table}. Escalation pronta.
+                    </p>
+                  </div>
                   <div className="mt-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[11px] text-zinc-600">
-                    Stato tavolo: <span className="font-semibold text-zinc-800">{matchStatus}</span>
+                    Stato operativo: <span className="font-semibold text-zinc-800">{matchStatus}</span> • Tavolo attivo{" "}
+                    <span className="font-semibold text-zinc-800">{selectedMobileTable.table}</span>
                   </div>
                 </div>
               ) : null}
@@ -3383,15 +3796,31 @@ function MobileAppShowcase() {
               {activeScreen === "decklist" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Decklist</p>
-                    <p className="mt-1 text-xs text-zinc-600">Visualizza, modifica e valida liste torneo.</p>
+                    <p className="text-sm font-semibold text-zinc-900">Gestione deck</p>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Flusso completo: crea lista, aggiungi carte e verifica stato torneo.
+                    </p>
                   </div>
-                  <div className="mt-3 rounded-2xl border border-zinc-200 bg-white p-2.5">
-                    <p className="text-[11px] font-medium text-zinc-700">Crea deck da mobile</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Deck totali</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{mobileDecks.length}</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Main deck</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{selectedMobileDeck.main}/60</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Stato</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{selectedMobileDeck.status}</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Nuovo deck</p>
                     <input
                       value={deckNameInput}
                       onChange={(event) => setDeckNameInput(event.target.value)}
-                      placeholder="Nome deck"
+                      placeholder="Nome deck (es. Azorius Control)"
                       className="mt-2 w-full rounded-lg border border-zinc-200 px-2 py-1.5 text-[11px] outline-none focus:border-emerald-400"
                     />
                     <div className="mt-2 flex gap-1.5">
@@ -3415,19 +3844,86 @@ function MobileAppShowcase() {
                       onClick={addDeck}
                       className="mt-2 w-full rounded-lg bg-zinc-900 px-2 py-1.5 text-[11px] font-medium text-white"
                     >
-                      Crea deck
+                      Crea e apri deck
                     </button>
                   </div>
-                  <div className="mt-2 space-y-2">
-                    {mobileDecks.slice(0, 4).map((deck) => (
-                      <div key={deck.id} className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
-                        <p className="text-xs font-medium text-zinc-800">{deck.name}</p>
-                        <p className="mt-0.5 text-[10px] text-zinc-500">{deck.format}</p>
-                      </div>
-                    ))}
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Deck disponibili</p>
+                    <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
+                      {mobileDecks.map((deck) => (
+                        <button
+                          key={deck.id}
+                          type="button"
+                          onClick={() => setSelectedMobileDeckId(deck.id)}
+                          className={`shrink-0 rounded-md border px-2 py-1 text-[10px] ${
+                            selectedMobileDeckId === deck.id
+                              ? "border-zinc-900 bg-zinc-900 text-white"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                          }`}
+                        >
+                          {deck.name}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="mt-2 overflow-hidden rounded-2xl border border-zinc-200">
-                    <Image src={myTableImage} alt="Decklist mobile preview" width={720} height={500} className="h-48 w-full object-cover" />
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-medium text-zinc-800">{selectedMobileDeck.name}</p>
+                        <p className="text-[10px] text-zinc-500">
+                          {selectedMobileDeck.format} • {selectedMobileDeck.main} Main + {selectedMobileDeck.side} Side
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] ${
+                          selectedMobileDeck.status === "ready"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        {selectedMobileDeck.status === "ready" ? "Pronto" : "In bozza"}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex gap-1.5">
+                      <input
+                        value={deckCardInput}
+                        onChange={(event) => setDeckCardInput(event.target.value)}
+                        placeholder="Aggiungi carta"
+                        className="h-8 flex-1 rounded-md border border-zinc-200 px-2 text-[11px] outline-none focus:border-blue-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={addCardToMobileDeck}
+                        className="rounded-md bg-zinc-900 px-2.5 py-1 text-[10px] text-white"
+                      >
+                        Aggiungi
+                      </button>
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      {selectedMobileDeck.cards.length === 0 ? (
+                        <div className="rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-2 py-3 text-center text-[10px] text-zinc-500">
+                          Nessuna carta inserita. Inizia con le staple principali.
+                        </div>
+                      ) : null}
+                      {selectedMobileDeck.cards.map((card, idx) => (
+                        <div
+                          key={`${selectedMobileDeck.id}-${card}-${idx}`}
+                          className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5"
+                        >
+                          <span className="text-[10px] text-zinc-700">{card}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeCardFromMobileDeck(idx)}
+                            className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[10px] text-zinc-600"
+                          >
+                            Rimuovi
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-700">
+                    Export torneo pronto quando raggiungi 60 main + 15 side.
                   </div>
                 </div>
               ) : null}
@@ -3435,28 +3931,129 @@ function MobileAppShowcase() {
               {activeScreen === "create-tournament" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Crea Torneo</p>
-                    <p className="mt-1 text-xs text-zinc-600">Workflow mobile completo come desktop.</p>
+                    <p className="text-sm font-semibold text-zinc-900">Configurazione torneo</p>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Setup completo mobile: formato, capienza, regole integrità e pubblicazione.
+                    </p>
                   </div>
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Formato</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{quickTournamentFormat}</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Slot</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{quickTournamentSlots}</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Stato</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">
+                        {quickTournamentStatus === "published" ? "Pubblicato" : "Bozza"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-2 space-y-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Dati principali</p>
                     <input
                       value={quickTournamentName}
                       onChange={(event) => setQuickTournamentName(event.target.value)}
+                      placeholder="Nome torneo"
                       className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-blue-400"
                     />
-                    <input
-                      value={quickTournamentSlots}
-                      onChange={(event) => setQuickTournamentSlots(event.target.value)}
-                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-blue-400"
-                    />
-                    <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700">
-                      Regole: Swiss + Top 8
+                    <div className="flex gap-1.5">
+                      {["Standard", "Pioneer", "Modern", "Commander"].map((format) => (
+                        <button
+                          key={format}
+                          type="button"
+                          onClick={() => setQuickTournamentFormat(format)}
+                          className={`rounded-md border px-2 py-1 text-[10px] ${
+                            quickTournamentFormat === format
+                              ? "border-blue-300 bg-blue-50 text-blue-700"
+                              : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                          }`}
+                        >
+                          {format}
+                        </button>
+                      ))}
                     </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        value={quickTournamentSlots}
+                        onChange={(event) => setQuickTournamentSlots(event.target.value)}
+                        placeholder="Slot"
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-blue-400"
+                      />
+                      <input
+                        value={quickTournamentEntry}
+                        onChange={(event) => setQuickTournamentEntry(event.target.value)}
+                        placeholder="Entry fee"
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-blue-400"
+                      />
+                    </div>
+                    <input
+                      value={quickTournamentStart}
+                      onChange={(event) => setQuickTournamentStart(event.target.value)}
+                      placeholder="Start time"
+                      className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 outline-none focus:border-blue-400"
+                    />
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Regole integrità</p>
+                    <div className="mt-1.5 space-y-1.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setQuickTournamentJudge((prev) => !prev)}
+                        className={`flex w-full items-center justify-between rounded-lg border px-2 py-1.5 ${
+                          quickTournamentJudge
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                        }`}
+                      >
+                        <span>Judge richiesto</span>
+                        <span>{quickTournamentJudge ? "ON" : "OFF"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuickTournamentDecklock((prev) => !prev)}
+                        className={`flex w-full items-center justify-between rounded-lg border px-2 py-1.5 ${
+                          quickTournamentDecklock
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                        }`}
+                      >
+                        <span>Decklist lock</span>
+                        <span>{quickTournamentDecklock ? "ON" : "OFF"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuickTournamentWebcam((prev) => !prev)}
+                        className={`flex w-full items-center justify-between rounded-lg border px-2 py-1.5 ${
+                          quickTournamentWebcam
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                        }`}
+                      >
+                        <span>Webcam obbligatoria</span>
+                        <span>{quickTournamentWebcam ? "ON" : "OFF"}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5 text-[10px] text-zinc-600">
+                    <p className="font-medium text-zinc-700">Riepilogo pubblicazione</p>
+                    <p className="mt-1">
+                      {quickTournamentName} • {quickTournamentFormat} • {quickTournamentSlots} slot • {quickTournamentStart}
+                    </p>
+                    <p className="mt-0.5">Entry fee: {quickTournamentEntry}</p>
+                    <p className="mt-0.5">
+                      Integrità: Judge {quickTournamentJudge ? "ON" : "OFF"} | Decklock {quickTournamentDecklock ? "ON" : "OFF"} |
+                      Webcam {quickTournamentWebcam ? "ON" : "OFF"}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={publishTournament}
-                    className="mt-3 w-full rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white"
+                    disabled={!quickTournamentName.trim() || !quickTournamentSlots.trim() || !quickTournamentStart.trim()}
+                    className="mt-2 w-full rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:bg-blue-300"
                   >
                     Pubblica torneo
                   </button>
@@ -3472,32 +4069,141 @@ function MobileAppShowcase() {
               {activeScreen === "live-events" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Tornei Live</p>
-                    <p className="mt-1 text-xs text-zinc-600">Vista eventi in diretta con stato e priorita.</p>
+                    <p className="text-sm font-semibold text-zinc-900">Eventi in corso</p>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Scopri tornei live e upcoming, partecipa in un tap o apri subito la vista match.
+                    </p>
                   </div>
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-zinc-200">
-                    <video autoPlay muted loop playsInline src={playerWebcamVideo} className="h-64 w-full object-cover" />
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Eventi</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{liveEvents.length}</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Joined</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">{joinedEvents}</p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5">
+                      <p className="text-zinc-500">Live</p>
+                      <p className="mt-0.5 font-semibold text-zinc-800">
+                        {liveEvents.filter((event) => event.status === "live").length}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex gap-1.5">
+                    {[
+                      { id: "all", label: "Tutti" },
+                      { id: "live", label: "Live" },
+                      { id: "joined", label: "Joined" },
+                    ].map((filter) => (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setLiveEventFilter(filter.id as "all" | "live" | "joined")}
+                        className={`rounded-md border px-2 py-1 text-[10px] ${
+                          liveEventFilter === filter.id
+                            ? "border-zinc-900 bg-zinc-900 text-white"
+                            : "border-zinc-200 bg-white text-zinc-600"
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-medium text-zinc-700">Evento in evidenza</p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] ${
+                          watchingLiveEvent.status === "live"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-blue-100 text-blue-700"
+                        }`}
+                      >
+                        {watchingLiveEvent.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] font-medium text-zinc-900">{watchingLiveEvent.name}</p>
+                    <p className="text-[10px] text-zinc-500">
+                      {watchingLiveEvent.format} • {watchingLiveEvent.slots} • {watchingLiveEvent.startsIn}
+                    </p>
+                    <div className="mt-2 overflow-hidden rounded-xl border border-zinc-200">
+                      <video
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        src={playerWebcamVideo}
+                        className="h-34 w-full object-cover"
+                      />
+                    </div>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleJoinEvent(watchingLiveEvent.id)}
+                        className={`rounded-md px-2 py-1 text-[10px] font-medium ${
+                          watchingLiveEvent.joined ? "bg-zinc-900 text-white" : "bg-emerald-100 text-emerald-700"
+                        }`}
+                      >
+                        {watchingLiveEvent.joined ? "Iscritto" : "Partecipa"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => watchLiveEvent(watchingLiveEvent.id)}
+                        className="rounded-md bg-blue-600 px-2 py-1 text-[10px] font-medium text-white"
+                      >
+                        Guarda match
+                      </button>
+                      <span className="ml-auto text-[10px] text-zinc-500">{watchingLiveEvent.viewers} viewers</span>
+                    </div>
                   </div>
                   <div className="mt-2 space-y-2 text-[11px]">
-                    {liveEvents.map((event) => (
+                    {visibleLiveEvents.map((event) => (
                       <div key={event.id} className="rounded-xl border border-zinc-200 bg-white px-2.5 py-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <p className="text-[11px] font-medium text-zinc-800">{event.name}</p>
-                            <p className="text-[10px] text-zinc-500">{event.viewers} viewers</p>
-                          </div>
+                        <div className="flex items-start justify-between gap-2">
                           <button
                             type="button"
-                            onClick={() => toggleJoinEvent(event.id)}
-                            className={`rounded-md px-2 py-1 text-[10px] font-medium ${
-                              event.joined ? "bg-zinc-900 text-white" : "bg-emerald-100 text-emerald-700"
-                            }`}
+                            onClick={() => setWatchingLiveEventId(event.id)}
+                            className="text-left"
                           >
-                            {event.joined ? "Partecipi" : "Partecipa"}
+                            <p className="text-[11px] font-medium text-zinc-800">{event.name}</p>
+                            <p className="mt-0.5 text-[10px] text-zinc-500">
+                              {event.format} • {event.slots} • {event.startsIn}
+                            </p>
                           </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleJoinEvent(event.id)}
+                              className={`rounded-md px-2 py-1 text-[10px] font-medium ${
+                                event.joined ? "bg-zinc-900 text-white" : "bg-emerald-100 text-emerald-700"
+                              }`}
+                            >
+                              {event.joined ? "Partecipi" : "Partecipa"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => watchLiveEvent(event.id)}
+                              className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[10px] text-zinc-700"
+                            >
+                              Vedi
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
+                  </div>
+                  <div className="mt-2 overflow-hidden rounded-2xl border border-zinc-200">
+                    <video
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      src={playerWebcamVideo}
+                      className="h-38 w-full object-cover"
+                    />
                   </div>
                 </div>
               ) : null}
@@ -3505,40 +4211,199 @@ function MobileAppShowcase() {
               {activeScreen === "marketplace" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Marketplace</p>
-                    <p className="mt-1 text-xs text-zinc-600">Ricerca, filtri e acquisto carte validate.</p>
+                    <p className="text-sm font-semibold text-zinc-900">Catalogo carte</p>
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Ricerca avanzata, vista card/list e dettaglio offerte per hub.
+                    </p>
                   </div>
-                  <div className="mt-3 space-y-2">
-                    {marketItems.map((item) => {
-                      const alreadyInCart = cart.some((entry) => entry.id === item.id);
-                      return (
-                        <div key={item.id} className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
+                  {mobileMarketPage === "catalog" ? (
+                    <>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <Search className="h-3.5 w-3.5 text-zinc-500" />
+                      <input
+                        value={marketSearch}
+                        onChange={(event) => setMarketSearch(event.target.value)}
+                        placeholder="Cerca carta, gioco o grade"
+                        className="h-8 flex-1 rounded-md border border-zinc-200 px-2 text-[11px] outline-none focus:border-blue-400"
+                      />
+                    </div>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setMarketViewMode("cards")}
+                        className={`rounded-md border px-2 py-1 text-[10px] ${
+                          marketViewMode === "cards"
+                            ? "border-zinc-900 bg-zinc-900 text-white"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                        }`}
+                      >
+                        Vista card
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMarketViewMode("list")}
+                        className={`rounded-md border px-2 py-1 text-[10px] ${
+                          marketViewMode === "list"
+                            ? "border-zinc-900 bg-zinc-900 text-white"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                        }`}
+                      >
+                        Vista lista
+                      </button>
+                      <span className="ml-auto text-[10px] text-zinc-500">{filteredMarketItems.length} risultati</span>
+                    </div>
+                  </div>
+                  <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                    <p className="text-[11px] font-medium text-zinc-700">Top richieste</p>
+                    <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                      {featuredMarketItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => openMobileMarketDetail(item.id)}
+                          className="shrink-0 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-left"
+                        >
+                          <p className="text-[10px] font-medium text-zinc-800">{item.name}</p>
+                          <p className="mt-0.5 text-[10px] text-zinc-500">{item.grade}</p>
+                          <p className="mt-0.5 text-[10px] text-emerald-700">Da EUR {item.offers[0]?.price}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {marketViewMode === "cards" ? (
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {filteredMarketItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => openMobileMarketDetail(item.id)}
+                          className="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-left"
+                        >
+                          <p className="text-[10px] font-semibold text-zinc-800">{item.name}</p>
+                          <p className="mt-0.5 text-[10px] text-zinc-500">
+                            {item.category} • {item.grade}
+                          </p>
+                          <p className="mt-1 text-[10px] text-zinc-600">{item.offers.length} hub disponibili</p>
+                          <div className="mt-1 flex items-center justify-between text-[10px]">
+                            <span className="font-semibold text-zinc-900">EUR {item.offers[0]?.price}</span>
+                            <span className="text-emerald-700">{item.trend}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      {filteredMarketItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => openMobileMarketDetail(item.id)}
+                          className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-left"
+                        >
                           <div className="flex items-center justify-between gap-2">
                             <div>
-                              <p className="text-xs font-medium text-zinc-800">{item.name}</p>
-                              <p className="text-[10px] text-zinc-500">EUR {item.price}</p>
+                              <p className="text-[11px] font-medium text-zinc-800">{item.name}</p>
+                              <p className="text-[10px] text-zinc-500">
+                                {item.category} • {item.grade} • {item.offers.length} hub
+                              </p>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => addToCart(item)}
-                              className={`rounded-md px-2 py-1 text-[10px] font-medium ${
-                                alreadyInCart ? "bg-zinc-200 text-zinc-500" : "bg-zinc-900 text-white"
-                              }`}
-                            >
-                              {alreadyInCart ? "Nel carrello" : "Aggiungi"}
-                            </button>
+                            <div className="text-right">
+                              <p className="text-[10px] font-semibold text-zinc-900">EUR {item.offers[0]?.price}</p>
+                              <p className="text-[10px] text-emerald-700">{item.trend}</p>
+                            </div>
                           </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                    </>
+                  ) : (
+                    <div className="mt-2 rounded-2xl border border-zinc-200 bg-white p-2.5">
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => setMobileMarketPage("catalog")}
+                          className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600"
+                        >
+                          Indietro
+                        </button>
+                        <p className="text-[11px] font-medium text-zinc-800">Dettaglio carta</p>
+                        <button
+                          type="button"
+                          onClick={() => setMobileMarketPage("catalog")}
+                          className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600"
+                        >
+                          Chiudi
+                        </button>
+                      </div>
+                      <div className="mt-2 overflow-hidden rounded-xl border border-zinc-200">
+                        <Image
+                          src={selectedMobileMarketCard.image}
+                          alt={selectedMobileMarketCard.name}
+                          width={720}
+                          height={420}
+                          className="h-42 w-full object-cover"
+                        />
+                      </div>
+                      <div className="mt-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-2">
+                        <p className="text-[11px] font-semibold text-zinc-900">{selectedMobileMarketCard.name}</p>
+                        <p className="mt-0.5 text-[10px] text-zinc-500">
+                          {selectedMobileMarketCard.category} • {selectedMobileMarketCard.grade}
+                        </p>
+                        <div className="mt-1 flex items-center justify-between text-[10px]">
+                          <span className="text-zinc-600">Trend</span>
+                          <span className="font-medium text-emerald-700">{selectedMobileMarketCard.trend}</span>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <div className="mt-1 flex items-center justify-between text-[10px]">
+                          <span className="text-zinc-600">Miglior prezzo</span>
+                          <span className="font-semibold text-zinc-900">EUR {selectedMobileMarketCard.offers[0]?.price}</span>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-[10px] font-medium text-zinc-700">Opzioni acquisto per hub</p>
+                      <div className="mt-2 space-y-1.5">
+                        {selectedMobileMarketCard.offers.map((offer) => {
+                          const cartId = `${selectedMobileMarketCard.id}-${offer.hub}`;
+                          const cartLabel = `${selectedMobileMarketCard.name} • ${offer.hub}`;
+                          const alreadyInCart = cart.some((entry) => entry.id === cartId);
+                          return (
+                            <div
+                              key={`${selectedMobileMarketCard.id}-${offer.hub}`}
+                              className="rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div>
+                                  <p className="text-[10px] font-medium text-zinc-800">{offer.hub} Hub</p>
+                                  <p className="text-[10px] text-zinc-500">
+                                    ETA {offer.eta} • Qty {offer.qty}
+                                  </p>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-[10px] font-semibold text-zinc-900">EUR {offer.price}</p>
+                                  <button
+                                    type="button"
+                                    onClick={() => addToCart({ id: cartId, name: cartLabel, price: offer.price })}
+                                    className={`mt-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${
+                                      alreadyInCart ? "bg-zinc-200 text-zinc-500" : "bg-zinc-900 text-white"
+                                    }`}
+                                  >
+                                    {alreadyInCart ? "Nel carrello" : "Acquista"}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : null}
 
               {activeScreen === "cart" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Carrello</p>
+                    <p className="text-sm font-semibold text-zinc-900">Ordini</p>
                     <p className="mt-1 text-xs text-zinc-600">Ordine consolidato multi-seller in unica spedizione.</p>
                   </div>
                   {cart.length === 0 ? (
@@ -3574,11 +4439,19 @@ function MobileAppShowcase() {
               {activeScreen === "ready-one-day" ? (
                 <div className="h-full">
                   <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-                    <p className="text-sm font-semibold text-zinc-900">Ready One Day</p>
+                    <p className="text-sm font-semibold text-zinc-900">Routing hub 24h</p>
                     <p className="mt-1 text-xs text-zinc-600">Spedizione immediata dal nodo logistico piu vicino.</p>
                   </div>
                   <div className="mt-3 overflow-hidden rounded-2xl border border-zinc-200">
-                    <video autoPlay muted loop playsInline src={judgeCameraVideo} className="h-60 w-full object-cover" />
+                    <video
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      src={judgeCameraVideo}
+                      className="h-60 w-full object-cover"
+                    />
                   </div>
                   <div className="mt-2 flex gap-1.5">
                     {(["Milan", "Berlin", "Paris"] as const).map((hub) => (
@@ -3602,16 +4475,10 @@ function MobileAppShowcase() {
                 </div>
               ) : null}
 
-              <div className="mt-3 rounded-xl border border-zinc-200 bg-white px-3 py-2">
-                <div className="flex items-center gap-2 text-[11px] text-zinc-600">
-                  <ActiveIcon className="h-3.5 w-3.5 text-zinc-700" />
-                  <span>Pagina attiva: {activeScreenData?.label}</span>
-                </div>
-              </div>
             </div>
 
-          <div className="border-t border-zinc-200 bg-white/90 px-2.5 py-2 backdrop-blur-xl">
-            <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="border-t border-zinc-200 bg-white/90 px-2.5 py-2 backdrop-blur-xl">
+              <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {screens.map((screen) => {
                 const Icon = screen.icon;
                 const isActive = screen.id === activeScreen;
@@ -3620,17 +4487,47 @@ function MobileAppShowcase() {
                     key={screen.id}
                     type="button"
                     onClick={() => setActiveScreen(screen.id)}
-                    className={`shrink-0 rounded-2xl border px-3 py-2 text-[10px] leading-tight shadow-sm transition ${
+                    className={`shrink-0 rounded-2xl border px-2.5 py-2 text-[10px] leading-tight shadow-sm transition-all duration-300 ${
                       isActive
-                        ? "border-white/80 bg-white/75 text-zinc-900 shadow-[0_8px_24px_rgba(15,23,42,0.16)] backdrop-blur-xl"
+                        ? "border-white/80 bg-white/80 text-zinc-900 shadow-[0_8px_24px_rgba(15,23,42,0.16)] backdrop-blur-xl"
                         : "border-white/60 bg-white/45 text-zinc-600 backdrop-blur-lg"
                     }`}
+                    aria-label={screen.label}
+                    title={screen.label}
                   >
-                    <Icon className={`mx-auto h-4 w-4 ${isActive ? "text-zinc-900" : "text-zinc-500"}`} />
-                    <span className="mt-1 block whitespace-nowrap text-[9px] font-medium">{screen.label}</span>
+                    <span className="flex items-center gap-1.5">
+                      {screen.id === "cart" ? (
+                        <motion.span
+                          key={`cart-bounce-${cartIconBounceTick}`}
+                          initial={{ y: 0, scale: 1 }}
+                          animate={
+                            cartIconBounceTick > 0
+                              ? { y: [0, -8, 0, -4, 0], scale: [1, 1.12, 1, 1.06, 1] }
+                              : { y: 0, scale: 1 }
+                          }
+                          transition={{ duration: 0.45, ease: "easeOut" }}
+                          className="inline-flex"
+                        >
+                          <Icon className={`h-4 w-4 ${isActive ? "text-zinc-900" : "text-zinc-500"}`} />
+                        </motion.span>
+                      ) : (
+                        <Icon className={`h-4 w-4 ${isActive ? "text-zinc-900" : "text-zinc-500"}`} />
+                      )}
+                      <span
+                        className={`overflow-hidden whitespace-nowrap text-[10px] font-medium transition-all duration-300 ${
+                          isActive ? "max-w-[110px] opacity-100" : "max-w-0 opacity-0"
+                        }`}
+                      >
+                        {screen.label}
+                      </span>
+                    </span>
                   </button>
                 );
               })}
+              </div>
+            </div>
+            <div className="flex justify-center border-t border-zinc-200/80 bg-white py-2">
+              <span className="h-1.5 w-28 rounded-full bg-zinc-300" />
             </div>
           </div>
         </div>
@@ -3660,11 +4557,31 @@ export function HeroLiveSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="relative hidden flex-1 md:block"
+          className="relative hidden flex-1 md:-mx-4 md:block lg:-mx-8"
         >
           <div className="absolute -top-8 left-16 h-28 w-28 rounded-full bg-blue-300/35 blur-3xl" />
           <div className="absolute right-10 -bottom-6 h-32 w-32 rounded-full bg-emerald-300/35 blur-3xl" />
-          <DesktopWindow />
+          <div className="relative mx-auto w-full max-w-[1280px]">
+            <span className="absolute top-28 -left-1.5 h-12 w-1.5 rounded-r-full bg-zinc-300/85 shadow-sm md:h-16 lg:h-12" />
+            <span className="absolute top-44 -left-1.5 h-16 w-1.5 rounded-r-full bg-zinc-300/85 shadow-sm md:h-24 lg:h-20" />
+            <span className="absolute top-36 -right-1.5 h-20 w-1.5 rounded-l-full bg-zinc-300/85 shadow-sm md:h-26 lg:h-22" />
+            <div className="relative rounded-[2.2rem] border border-zinc-200/90 bg-gradient-to-b from-zinc-100 to-zinc-50 p-2 md:p-2.5 shadow-[0_40px_120px_rgba(15,23,42,0.22)]">
+              <div className="absolute top-1.5 left-1/2 z-20 -translate-x-1/2">
+                <div className="h-4 w-22 rounded-full bg-zinc-950 shadow-[0_8px_20px_rgba(0,0,0,0.35)] md:h-4 md:w-24 lg:h-3.5 lg:w-20" />
+                <motion.span
+                  animate={{ opacity: [0.45, 0.95, 0.45] }}
+                  transition={{ duration: 2.3, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute top-1/2 right-3 h-1 w-1 -translate-y-1/2 rounded-full bg-emerald-400"
+                />
+              </div>
+              <div className="absolute top-2 right-4 z-20 hidden h-5 w-5 rounded-md border border-zinc-300 bg-white/85 shadow-sm md:block">
+                <div className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-700" />
+              </div>
+              <div className="overflow-hidden rounded-[1.6rem] border border-zinc-300/70 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                <DesktopWindow />
+              </div>
+            </div>
+          </div>
         </motion.div>
       </div>
     </section>
